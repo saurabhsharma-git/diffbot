@@ -19,6 +19,8 @@ setup(
          glob("launch/*.launch.yaml")),
         (os.path.join("share", package_name, "rviz"),
          glob("rviz/rviz.rviz")),
+        (os.path.join("share", package_name, "config"),
+                 glob("config/*.yaml")), 
     ],
     install_requires=['setuptools'],
     zip_safe=True,

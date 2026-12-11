@@ -1,0 +1,48 @@
+
+%YAML 1.2
+---
+launch:
+  # Start robot_state_publisher
+  - node:
+      pkg: robot_state_publisher
+      exec: robot_state_publisher
+      name: robot_state_publisher
+      output: screen
+      param:
+        - name: robot_description
+          value: "$(command 'xacro $(find-pkg-share diffbot)/description/diffbot.urdf.xacro')"
+        - name: use_sim_time
+          value: true
+
+  # Start Gazebo Harmonic
+  - executable:
+      cmd: "gz sim -r empty.sdf"
+      output: screen
+
+  # Spawn diffbot in Gazebo
+  - node:
+      pkg: ros_gz_sim
+      exec: create
+      name: spawn_diffbot
+      output: screen
+      args: "-name diffbot -topic robot_description -z 0.0"
+
+  # Bridge Gazebo clock to ROS 2
+  - node:
+      pkg: ros_gz_bridge
+      exec: parameter_bridge
+      name: gz_bridge
+      output: screen
+      param:
+        - name: config_file
+          value: "$(find-pkg-share diffbot)/config/bridge.yaml"
+
+  - node:
+      pkg: rviz2
+      exec: rviz2
+      name: rviz2
+      output: screen
+      args: "-d $(find-pkg-share diffbot)/rviz/rviz.rviz"
+      param:
+        - name: use_sim_time
+          value: true
